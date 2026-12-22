@@ -5,6 +5,7 @@ import type { DriveClient } from '../google/drive.js';
 import { formatSheetWib, generateLogId } from '../google/format.js';
 import type { ContentRow, SheetsClient } from '../google/sheets.js';
 import { logger } from '../logger.js';
+import { UncertainPublishError } from '../instagram/publish.js';
 import { removeJobMedia } from '../media/cleanup.js';
 import { downloadContentSlides } from '../media/downloader.js';
 import { createMediaToken } from '../media/server.js';
@@ -42,6 +43,14 @@ export interface WorkerNotifier {
     contentId: string;
     reason: string;
   }): Promise<void>;
+  onUncertainJob?(params: { job: JobRow; containerId: string | null }): Promise<void>;
+}
+
+export interface UncertainVerifyHookParams {
+  job: JobRow;
+  content: ContentRow;
+  logId: string;
+  containerId: string | null;
 }
 
 export interface WorkerDeps {
@@ -67,6 +76,7 @@ export interface WorkerDeps {
   >;
   notifier: WorkerNotifier;
   publisher?: ContentPublisher;
+  onUncertain?: (params: UncertainVerifyHookParams) => Promise<{ postId: string } | null>;
   now?: () => Date;
 }
 
@@ -299,12 +309,66 @@ export function createWorker(deps: WorkerDeps) {
         simulatedPostId: outcome.postId,
       });
     } else if (deps.publisher) {
-      outcome = await deps.publisher.publish({
-        job,
-        content: finalContent,
-        slides: downloadResult.slides,
-        mediaUrls,
-      });
+      try {
+        outcome = await deps.publisher.publish({
+          job: { ...job, log_id: logId },
+          content: finalContent,
+          slides: downloadResult.slides,
+          mediaUrls,
+        });
+      } catch (err) {
+        if (err instanceof UncertainPublishError) {
+          await updateJobState(deps.pool, job.id, 'UNCERTAIN', {
+            containerId: err.containerId,
+            error: err.message,
+          });
+          try {
+            await deps.sheets.updatePublishingLogResult(logId, {
+              RESULT: 'UNCERTAIN',
+              CONTAINER_ID: err.containerId,
+              ERROR_MESSAGE: err.message,
+            });
+          } catch (logErr) {
+            logger.error('Gagal memperbarui PUBLISHING_LOG menjadi UNCERTAIN', {
+              logId,
+              err: logErr,
+            });
+          }
+
+          if (deps.onUncertain) {
+            const verified = await deps.onUncertain({
+              job: { ...job, log_id: logId, container_id: err.containerId },
+              content: finalContent,
+              logId,
+              containerId: err.containerId,
+            });
+            if (verified) {
+              outcome = { postId: verified.postId, containerId: err.containerId };
+            } else {
+              await deps.notifier.onUncertainJob?.({
+                job: { ...job, log_id: logId, container_id: err.containerId },
+                containerId: err.containerId,
+              });
+              return;
+            }
+          } else {
+            await deps.notifier.onUncertainJob?.({
+              job: { ...job, log_id: logId, container_id: err.containerId },
+              containerId: err.containerId,
+            });
+            return;
+          }
+        } else {
+          await failJob({
+            job,
+            content: finalContent,
+            logId,
+            errorMessage: err instanceof Error ? err.message : String(err),
+            isValidationFailure: false,
+          });
+          return;
+        }
+      }
     } else {
       await failJob({
         job,
