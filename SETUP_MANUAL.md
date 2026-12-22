@@ -61,14 +61,15 @@ Dokumen ini berisi langkah-langkah manual yang perlu kamu siapkan di luar kode u
 
 ## 4. Instagram Graph API (`IG_USER_ID`, `IG_ACCESS_TOKEN`, `IG_APP_SECRET`)
 
+Proyek ini menggunakan **Instagram API with Unified Login** (berbasis *Facebook Login for Business*, tanpa wajib Facebook Page, host `https://graph.facebook.com/v22.0`).
+
 1. Pastikan akun Instagram (akun percobaan untuk Tahap 4, lalu akun CLDZ untuk Tahap 5) sudah bertipe **Professional (Creator atau Business)**.
-2. Buka [Meta for Developers](https://developers.facebook.com/) → **My Apps → Create App** → pilih produk **Instagram (Instagram API with Instagram Login)**.
+2. Buka [Meta for Developers](https://developers.facebook.com/) → **My Apps → Create App** → pilih use case **Kelola pesan & konten di Instagram** (*Manage messaging & content on Instagram*).
 3. Di menu **App Settings → Basic**, salin **App Secret** → simpan sebagai `IG_APP_SECRET`.
-4. Di menu **Instagram → API setup with Instagram login**:
-   * Tambahkan akun Instagram kamu sebagai tester/akun terhubung.
-   * Pastikan izin (*permissions*) berikut aktif: `instagram_business_basic` dan `instagram_business_content_publish`.
-   * Generate **Access Token** (Long-Lived Token, masa berlaku 60 hari) → simpan sebagai `IG_ACCESS_TOKEN`.
-   * Catat **Instagram User ID** dari akun tersebut → simpan sebagai `IG_USER_ID`.
+4. Di pengaturan **Instagram API with Unified Login** (*Facebook Login for Business*):
+   * Pastikan izin (*permissions*) berikut aktif: `instagram_basic` dan `instagram_content_publish`.
+   * Generate **Business Integration System User Access Token (SUAT)** (diawali `EAA...`) → simpan sebagai `IG_ACCESS_TOKEN`.
+   * Ambil **Instagram User ID** dari `GET https://graph.facebook.com/v22.0/me/assigned_instagram_accounts?fields=id,username,name&access_token=<IG_ACCESS_TOKEN>` → simpan nilai `id` sebagai `IG_USER_ID`.
 
 ---
 
