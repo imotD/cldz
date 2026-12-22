@@ -68,12 +68,12 @@ Jangan lanjut ke tahap berikutnya sebelum PR tahap sebelumnya disetujui dan di-m
 **Branch:** `feat/tahap-4-instagram-api`  
 **Rujukan bacaan:** `CLDZ_SPEC_v1.0.md` Bagian 7 (Instagram Graph API).
 
-- [ ] Buat `src/instagram/token.ts` — Enkripsi AES-256-GCM di tabel `tokens` (prioritas Postgres saat startup, `IG_ACCESS_TOKEN` hanya *seed* awal), auto-refresh <14 hari + notifikasi jika gagal.
-- [ ] Buat `src/instagram/container.ts` — Cek `content_publishing_limit`, buat container `SINGLE_POST` & `CAROUSEL`, simpan `CONTAINER_ID`, polling `status_code` tiap 10 detik maks 5 menit (*fail-fast* pada `ERROR`/`EXPIRED`).
-- [ ] Buat `src/instagram/publish.ts` — Simpan `publish_attempted_at` sebelum `media_publish`, hormati `DRY_RUN=true`.
-- [ ] Buat `src/instagram/verify.ts` — Verifikasi otomatis `UNCERTAIN` (3 percobaan bertahap cek container & media terbaru) tanpa pernah mengulang `media_publish`.
-- [ ] Sambungkan `src/instagram/` ke `src/queue/worker.ts` dan `src/queue/recovery.ts`.
-- [ ] Tambahkan unit test (*mock* HTTP) untuk polling container, enkripsi token, dan `UNCERTAIN`.
+- [x] Buat `src/instagram/token.ts` — Enkripsi AES-256-GCM di tabel `tokens` (prioritas Postgres saat startup, `IG_ACCESS_TOKEN` SUAT hanya *seed* awal), cek validitas harian via `GET /me/assigned_instagram_accounts` + notifikasi Telegram jika invalid.
+- [x] Buat `src/instagram/container.ts` — Cek `content_publishing_limit`, buat container `SINGLE_POST` & `CAROUSEL`, simpan `CONTAINER_ID`, polling `status_code` tiap 10 detik maks 5 menit (*fail-fast* pada `ERROR`/`EXPIRED`).
+- [x] Buat `src/instagram/publish.ts` — Simpan `publish_attempted_at` sebelum `media_publish`, hormati `DRY_RUN=true`.
+- [x] Buat `src/instagram/verify.ts` — Verifikasi otomatis `UNCERTAIN` (3 percobaan bertahap cek container & media terbaru) tanpa pernah mengulang `media_publish`.
+- [x] Sambungkan `src/instagram/` ke `src/queue/worker.ts` dan `src/queue/recovery.ts`.
+- [x] Tambahkan unit test (*mock* HTTP) untuk polling container, enkripsi token, dan `UNCERTAIN`.
 
 **Kriteria Lulus:** Uji publikasi nyata `SINGLE_POST` dan `CAROUSEL` di akun Instagram percobaan berhasil tanpa duplikasi.
 

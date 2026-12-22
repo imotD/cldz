@@ -202,8 +202,11 @@ Gunakan pola `<aksi>:<content_id>` (panjang maksimal ~25 byte, aman di bawah bat
 
 ## 7. Kontrak Instagram Graph API (`src/instagram/`)
 
-Base URL: `https://graph.instagram.com/${IG_API_VERSION}`
+Menggunakan **Instagram API with Unified Login** (berbasis *Facebook Login for Business*, tanpa wajib Facebook Page).
 
+Base URL: `https://graph.facebook.com/${IG_API_VERSION}`
+
+0. **Verifikasi Akun / Ambil `IG_USER_ID`:** `GET /me/assigned_instagram_accounts?fields=id,username,name,account_type`
 1. **Cek Kuota:** `GET /${IG_USER_ID}/content_publishing_limit?fields=config,quota_usage`
    * Jika `quota_usage >= config.quota_total`, gagalkan job dengan error jelas tanpa membuat container.
 2. **Buat Container:**
@@ -220,9 +223,10 @@ Base URL: `https://graph.instagram.com/${IG_API_VERSION}`
 5. **Verifikasi `UNCERTAIN`:**
    * Cek `GET /${containerId}?fields=status_code` dan `GET /${IG_USER_ID}/media?fields=id,caption,timestamp&limit=5`.
    * Lakukan hingga 3 percobaan (jeda 30 detik, 60 detik, 120 detik). Jika terkonfirmasi terbit → selesaikan sebagai `PUBLISHED`; jika tetap tidak pasti → kirim notifikasi manual ke Telegram.
-6. **Refresh Token:**
-   * Saat startup, baca token dari tabel `tokens` (`id='instagram_primary'`). Hanya pakai `IG_ACCESS_TOKEN` dari `.env` jika tabel kosong.
-   * Jadwalkan cek harian; jika `expires_at - NOW() < 14 hari`, panggil `GET /refresh_access_token?grant_type=ig_refresh_token&access_token=...`, enkripsi dengan AES-256-GCM, lalu simpan kembali ke `tokens`.
+6. **Penyimpanan & Pemantauan Token (SUAT):**
+   * Token dari Unified Login adalah **Business Integration System User Access Token (SUAT)** (`EAA...`), bukan *long-lived Instagram User token* 60 hari (`IG...`).
+   * Saat startup, baca token dari tabel `tokens` (`id='instagram_primary'`). Hanya pakai `IG_ACCESS_TOKEN` dari `.env` jika tabel kosong (enkripsi AES-256-GCM sebelum disimpan).
+   * Endpoint lama `graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token` **tidak berlaku** untuk token SUAT. Sebagai gantinya, jadwalkan cek validitas harian (`GET /me/assigned_instagram_accounts`) dan kirim notifikasi Telegram segera jika token invalid/dicabut agar operator melakukan rotasi manual.
 
 ---
 

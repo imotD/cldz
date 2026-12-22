@@ -37,6 +37,7 @@ export interface RecoveryDeps {
   driveFailedFolderId: string;
   lateToleranceMinutes: number;
   notifier: RecoveryNotifier;
+  onVerifyUncertain?: (job: JobRow) => Promise<{ postId: string } | null>;
   now?: () => Date;
 }
 
@@ -143,6 +144,41 @@ export async function runStartupRecovery(deps: RecoveryDeps): Promise<RecoveryRe
             logId: job.log_id,
             err,
           });
+        }
+      }
+
+      if (deps.onVerifyUncertain) {
+        const verified = await deps.onVerifyUncertain(job);
+        if (verified) {
+          const publishedAtIso = formatSheetWib(now);
+          await updateJobState(deps.pool, job.id, 'DONE', {
+            postId: verified.postId,
+            containerId: job.container_id,
+            error: null,
+          });
+          try {
+            await deps.sheets.updateContent(job.content_id, {
+              STATUS: 'PUBLISHED',
+              PUBLISHED_AT: publishedAtIso,
+              INSTAGRAM_POST_ID: verified.postId,
+              LAST_ERROR: '',
+            });
+            if (job.log_id) {
+              await deps.sheets.updatePublishingLogResult(job.log_id, {
+                FINISHED_AT: publishedAtIso,
+                RESULT: 'SUCCESS',
+                INSTAGRAM_POST_ID: verified.postId,
+              });
+            }
+            await deps.sheets.updateScheduleStatus(job.schedule_id, 'COMPLETED');
+          } catch (err) {
+            logger.error('Gagal memperbarui Sheets setelah verifikasi UNCERTAIN berhasil', {
+              jobId: job.id,
+              err,
+            });
+          }
+          await removeJobMedia(deps.pool, job.id, deps.mediaTempDir);
+          continue;
         }
       }
 
