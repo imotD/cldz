@@ -1,7 +1,15 @@
+import { registerBotHandlers } from './bot/handlers.js';
 import { createBot, startBot, stopBot } from './bot/index.js';
+import { createOperationalNotifier } from './bot/notifications.js';
 import { loadConfig } from './config.js';
 import { createDbPool, runMigrations } from './db/client.js';
+import { createGoogleAuth } from './google/auth.js';
+import { DriveClient } from './google/drive.js';
+import { SheetsClient } from './google/sheets.js';
 import { logger } from './logger.js';
+import { runStartupRecovery } from './queue/recovery.js';
+import { createScheduler } from './queue/scheduler.js';
+import { createWorker } from './queue/worker.js';
 import { createServer } from './server.js';
 
 async function main(): Promise<void> {
@@ -16,8 +24,41 @@ async function main(): Promise<void> {
   const pool = createDbPool(config.databaseUrl);
   await runMigrations(pool);
 
+  const googleAuth = createGoogleAuth(config.googleServiceAccountJsonBase64);
+  const sheets = new SheetsClient({
+    spreadsheetId: config.sheetId,
+    auth: googleAuth,
+  });
+  const drive = new DriveClient({ auth: googleAuth });
+
   const server = createServer({ config, pool });
   const bot = createBot(config);
+  const notifier = createOperationalNotifier(bot, config.allowedTelegramIds);
+
+  const worker = createWorker({
+    pool,
+    sheets,
+    drive,
+    config,
+    notifier,
+  });
+
+  const scheduler = createScheduler({
+    pool,
+    intervalSeconds: config.schedulerIntervalSeconds,
+    lateToleranceMinutes: config.lateToleranceMinutes,
+    mediaTempDir: config.mediaTempDir,
+    worker,
+    onMissedJob: (job) => notifier.onMissedJob(job),
+  });
+
+  registerBotHandlers(bot, {
+    pool,
+    sheets,
+    drive,
+    config,
+    triggerWorkerDrain: () => worker.drain(),
+  });
 
   let isShuttingDown = false;
   const shutdown = async (signal: string): Promise<void> => {
@@ -26,6 +67,7 @@ async function main(): Promise<void> {
     }
     isShuttingDown = true;
     logger.info('Memulai graceful shutdown', { signal });
+    scheduler.stop();
 
     const results = await Promise.allSettled([
       stopBot(bot, config.telegramMode),
@@ -59,6 +101,18 @@ async function main(): Promise<void> {
   if (config.telegramMode === 'polling') {
     await startBot(bot, server, config);
   }
+
+  await runStartupRecovery({
+    pool,
+    sheets,
+    drive,
+    mediaTempDir: config.mediaTempDir,
+    driveFailedFolderId: config.driveFailedFolderId,
+    lateToleranceMinutes: config.lateToleranceMinutes,
+    notifier,
+  });
+
+  scheduler.start();
 }
 
 main().catch((err: unknown) => {
