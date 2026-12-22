@@ -26,15 +26,15 @@ Jangan lanjut ke tahap berikutnya sebelum PR tahap sebelumnya disetujui dan di-m
 **Branch:** `feat/tahap-2-google-integration`  
 **Rujukan bacaan:** `CLDZ_SPEC_v1.0.md` Bagian 4 (ID, Waktu, Sheets); `CLDZ_TDD_v1.1.md` Bagian 4.1 (Drive).
 
-- [ ] Buat `src/google/auth.ts` menggunakan Service Account (`GOOGLE_SERVICE_ACCOUNT_JSON_BASE64`) terisolasi agar mudah diganti ke OAuth2 jika diperlukan.
-- [ ] Buat `src/google/sheets.ts`:
-  - [ ] Pemetaan kolom dinamis berdasarkan nama *header* baris 1 & pencarian baris berdasarkan ID.
-  - [ ] Helper baca/tulis `CONTENTS`, *append* + update status `SCHEDULE_HISTORY`, dan *append* + update hasil `PUBLISHING_LOG`.
-  - [ ] Helper format waktu ISO 8601 WIB (`+07:00`) dan generator ID (`SCH-<ULID>`, `LOG-<ULID>`).
-- [ ] Buat `src/google/drive.ts`:
-  - [ ] Ambil daftar file gambar langsung dari `DRIVE_FOLDER_ID` & unduh ke path lokal.
-  - [ ] Pindah folder `<CONTENT_ID>` secara *flat* ke `APPROVED/`, `PUBLISHED/`, atau `FAILED/` (hanya ganti `parent`, tanpa buat subfolder tanggal).
-- [ ] Tambahkan unit test untuk pemetaan header Sheets, format WIB, dan urutan file Drive.
+- [x] Buat `src/google/auth.ts` menggunakan Service Account (`GOOGLE_SERVICE_ACCOUNT_JSON_BASE64`) terisolasi agar mudah diganti ke OAuth2 jika diperlukan.
+- [x] Buat `src/google/sheets.ts`:
+  - [x] Pemetaan kolom dinamis berdasarkan nama *header* baris 1 & pencarian baris berdasarkan ID.
+  - [x] Helper baca/tulis `CONTENTS`, *append* + update status `SCHEDULE_HISTORY`, dan *append* + update hasil `PUBLISHING_LOG`.
+  - [x] Helper format waktu ISO 8601 WIB (`+07:00`) dan generator ID (`SCH-<ULID>`, `LOG-<ULID>`).
+- [x] Buat `src/google/drive.ts`:
+  - [x] Ambil daftar file gambar langsung dari `DRIVE_FOLDER_ID` & unduh ke path lokal.
+  - [x] Pindah folder `<CONTENT_ID>` secara *flat* ke `APPROVED/`, `PUBLISHED/`, atau `FAILED/` (hanya ganti `parent`, tanpa buat subfolder tanggal).
+- [x] Tambahkan unit test untuk pemetaan header Sheets, format WIB, dan urutan file Drive.
 
 **Kriteria Lulus:** `typecheck`, `test`, `build` lulus; siap uji integrasi nyata pada Sheets uji dan Drive pribadi.
 
