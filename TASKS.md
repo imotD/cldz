@@ -44,21 +44,21 @@ Jangan lanjut ke tahap berikutnya sebelum PR tahap sebelumnya disetujui dan di-m
 **Branch:** `feat/tahap-3-core-workflow`  
 **Rujukan bacaan:** `CLDZ_SPEC_v1.0.md` Bagian 5 (Telegram), Bagian 6.2 (`/media/:token`), Bagian 8 (Validasi); `CLDZ_TDD_v1.1.md` Bagian 5 (Alur Kerja & Pemulihan).
 
-- [ ] Buat modul `src/media/`:
-  - [ ] `downloader.ts` — Unduh aset dari Drive dengan pengecekan batas `MEDIA_MAX_BYTES` (1 GiB).
-  - [ ] `validator.ts` — Validasi ketat (`slide-N.jpg` berurutan, `sharp` JPEG, lebar ≥320px, ukuran ≤8 MB, rasio 4:5 ±1%, jumlah sesuai `FORMAT`, caption 1–2200 karakter).
-  - [ ] `server.ts` — Endpoint `GET /media/:token` (token 32-byte hex, berlaku 24 jam).
-  - [ ] `cleanup.ts` — Bersihkan file selesai, kedaluwarsa, dan *orphan* saat startup (kecuali milik job `UNCERTAIN`).
-- [ ] Buat modul `src/bot/`:
-  - [ ] Perintah `/draft` dan `/tanggal <YYYY-MM-DD>`.
-  - [ ] Handler *callback* (`pv:`, `ed:`, `ap:`, `sc:`, `rt_ask:`, `rt_ok:`, `rt_now:`, `rt_new:`, `ms_now:`, `ms_new:`).
-  - [ ] Handler `chat_state` (ubah caption & input jadwal `YYYY-MM-DD HH:mm` WIB).
-  - [ ] Seluruh notifikasi operasional (persetujuan, jadwal, berhasil, gagal, validasi gagal, jadwal terlewat).
-- [ ] Buat modul `src/queue/`:
-  - [ ] `scheduler.ts` — Polling tiap 60 detik, deteksi jadwal terlewat (>10 menit saat app mati) → `WAITING_USER`.
-  - [ ] `worker.ts` — Eksekusi serial via `pg_try_advisory_lock(728391001)`, cek awal Sheets, kunci `PUBLISHING`, validasi, cek akhir Sheets, simulasi `DRY_RUN=true`.
-  - [ ] `recovery.ts` — Pemulihan startup untuk job `RUNNING`, `PENDING`, `PUBLISHING` tertinggal, dan rebuild antrean jika tabel `jobs` kosong.
-- [ ] Tambahkan unit test untuk `validator.ts`, parser jadwal WIB, logika `scheduler`/`recovery`, dan transisi status.
+- [x] Buat modul `src/media/`:
+  - [x] `downloader.ts` — Unduh aset dari Drive dengan pengecekan batas `MEDIA_MAX_BYTES` (1 GiB).
+  - [x] `validator.ts` — Validasi ketat (`slide-N.jpg` berurutan, `sharp` JPEG, lebar ≥320px, ukuran ≤8 MB, rasio 4:5 ±1%, jumlah sesuai `FORMAT`, caption 1–2200 karakter).
+  - [x] `server.ts` — Endpoint `GET /media/:token` (token 32-byte hex, berlaku 24 jam).
+  - [x] `cleanup.ts` — Bersihkan file selesai, kedaluwarsa, dan *orphan* saat startup (kecuali milik job `UNCERTAIN`).
+- [x] Buat modul `src/bot/`:
+  - [x] Perintah `/draft` dan `/tanggal <YYYY-MM-DD>`.
+  - [x] Handler *callback* (`pv:`, `ed:`, `ap:`, `sc:`, `rt_ask:`, `rt_ok:`, `rt_now:`, `rt_new:`, `ms_now:`, `ms_new:`).
+  - [x] Handler `chat_state` (ubah caption & input jadwal `YYYY-MM-DD HH:mm` WIB).
+  - [x] Seluruh notifikasi operasional (persetujuan, jadwal, berhasil, gagal, validasi gagal, jadwal terlewat).
+- [x] Buat modul `src/queue/`:
+  - [x] `scheduler.ts` — Polling tiap 60 detik, deteksi jadwal terlewat (>10 menit saat app mati) → `WAITING_USER`.
+  - [x] `worker.ts` — Eksekusi serial via `pg_try_advisory_lock(728391001)`, cek awal Sheets, kunci `PUBLISHING`, validasi, cek akhir Sheets, simulasi `DRY_RUN=true`.
+  - [x] `recovery.ts` — Pemulihan startup untuk job `RUNNING`, `PENDING`, `PUBLISHING` tertinggal, dan rebuild antrean jika tabel `jobs` kosong.
+- [x] Tambahkan unit test untuk `validator.ts`, parser jadwal WIB, logika `scheduler`/`recovery`, dan transisi status.
 
 **Kriteria Lulus:** Alur penuh end-to-end berjalan mulus di Sheets uji dengan `DRY_RUN=true`.
 

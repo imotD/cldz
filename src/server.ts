@@ -3,9 +3,10 @@ import type pg from 'pg';
 import type { AppConfig } from './config.js';
 import { checkDbHealth } from './db/client.js';
 import { formatWibTimestamp } from './logger.js';
+import { registerMediaRoute } from './media/server.js';
 
 export interface ServerDeps {
-  config: Pick<AppConfig, 'dryRun' | 'port'>;
+  config: Pick<AppConfig, 'dryRun' | 'port'> & { mediaTempDir?: string };
   pool: pg.Pool;
   healthCheck?: (pool: pg.Pool) => Promise<boolean>;
 }
@@ -30,6 +31,10 @@ export function createServer(deps: ServerDeps): FastifyInstance {
       timestamp: formatWibTimestamp(),
     });
   });
+
+  if (deps.config.mediaTempDir) {
+    registerMediaRoute(app, deps.pool, deps.config.mediaTempDir);
+  }
 
   return app;
 }

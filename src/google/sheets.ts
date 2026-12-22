@@ -278,6 +278,16 @@ export class SheetsClient {
     });
   }
 
+  async listScheduleHistory(): Promise<ScheduleHistoryRow[]> {
+    const { headerMap, dataRows } = await this.readTab(SHEET_TABS.SCHEDULE_HISTORY);
+    assertRequiredHeaders(headerMap, SCHEDULE_HISTORY_HEADERS, SHEET_TABS.SCHEDULE_HISTORY);
+
+    const idCol = headerMap.get('SCHEDULE_ID')!;
+    return dataRows
+      .filter((row) => (row[idCol] ?? '').trim().length > 0)
+      .map((row) => mapRowToObject(row, headerMap, SCHEDULE_HISTORY_HEADERS));
+  }
+
   async updateScheduleStatus(scheduleId: string, scheduleStatus: string): Promise<void> {
     await this.updateRowFields(
       SHEET_TABS.SCHEDULE_HISTORY,
@@ -302,6 +312,16 @@ export class SheetsClient {
         values: [rowValues],
       },
     });
+  }
+
+  async listPublishingLogs(): Promise<PublishingLogRow[]> {
+    const { headerMap, dataRows } = await this.readTab(SHEET_TABS.PUBLISHING_LOG);
+    assertRequiredHeaders(headerMap, PUBLISHING_LOG_HEADERS, SHEET_TABS.PUBLISHING_LOG);
+
+    const idCol = headerMap.get('LOG_ID')!;
+    return dataRows
+      .filter((row) => (row[idCol] ?? '').trim().length > 0)
+      .map((row) => mapRowToObject(row, headerMap, PUBLISHING_LOG_HEADERS));
   }
 
   async updatePublishingLogResult(
