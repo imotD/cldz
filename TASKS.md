@@ -83,6 +83,6 @@ Jangan lanjut ke tahap berikutnya sebelum PR tahap sebelumnya disetujui dan di-m
 **Branch:** `feat/tahap-5-production-ready`  
 **Rujukan bacaan:** `CLDZ_PRD_v1.5.md` Bagian 20 (Kriteria Penerimaan).
 
-- [ ] Verifikasi seluruh Kriteria Penerimaan pada PRD Bagian 20.
-- [ ] Buat `RUNBOOK.md` operasional (penanganan `UNCERTAIN`, restart, dan rotasi token).
-- [ ] Pastikan `DRY_RUN=true` tetap menjadi default di kode dan `.env.example`.
+- [x] Verifikasi seluruh Kriteria Penerimaan pada PRD Bagian 20.
+- [x] Buat `RUNBOOK.md` operasional (penanganan `UNCERTAIN`, restart, dan rotasi token).
+- [x] Pastikan `DRY_RUN=true` tetap menjadi default di kode dan `.env.example`.
